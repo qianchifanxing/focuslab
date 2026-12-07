@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FocusLab · 专注力实验室</title>
+  <style>
+    /* =========================================================================
+       1. GitHub Primer 设计变量 (Dark Default / Light Default)
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg-page: #0d1117;
+      --bg-subtle: #161b22;
+      --bg-elevated: #21262d;
+      --bg-inset: #010409;
+      --border-default: #30363d;
+      --border-muted: #21262d;
+
+      --fg-default: #e6edf3;
+      --fg-muted: #8b949e;
+
+      --accent-fg: #2f81f7;
+      --accent-hover: #58a6ff;
+      --accent-subtle: rgba(47, 129, 247, 0.15);
+
+      --btn-primary-bg: #238636;
+      --btn-primary-hover: #2ea043;
+      --btn-primary-fg: #ffffff;
+
+      --btn-bg: #21262d;
+      --btn-border: #363b42;
+      --btn-hover-bg: #30363d;
+
+      --success-fg: #3fb950;
+      --success-subtle: rgba(63, 185, 80, 0.15);
+      --danger-fg: #f85149;
+      --danger-subtle: rgba(248, 81, 73, 0.15);
+      --warning-fg: #d29922;
+
+      --ball-neutral: #8b949e;
+      --crosshair: rgba(139, 148, 158, 0.12);
+      --chart-grid: rgba(48, 54, 61, 0.85);
+      --chart-area: rgba(47, 129, 247, 0.12);
+      --modal-backdrop: rgba(1, 4, 9, 0.72);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --bg-elevated: #ffffff;
+      --bg-inset: #ffffff;
+      --border-default: #d0d7de;
+      --border-muted: #d8dee4;
+
+      --fg-default: #1f2328;
+      --fg-muted: #656d76;
+
+      --accent-fg: #0969da;
+      --accent-hover: #0550ae;
+      --accent-subtle: rgba(9, 105, 218, 0.1);
+
+      --btn-primary-bg: #1f883d;
+      --btn-primary-hover: #1a7f37;
+      --btn-primary-fg: #ffffff;
+
+      --btn-bg: #f6f8fa;
+      --btn-border: rgba(31, 35, 40, 0.15);
+      --btn-hover-bg: #f3f4f6;
+
+      --success-fg: #1a7f37;
+      --success-subtle: rgba(26, 127, 55, 0.12);
+      --danger-fg: #cf222e;
+      --danger-subtle: rgba(207, 34, 46, 0.12);
+      --warning-fg: #9a6700;
+
+      --ball-neutral: #656d76;
+      --crosshair: rgba(101, 109, 118, 0.14);
+      --chart-grid: rgba(208, 215, 222, 0.85);
+      --chart-area: rgba(9, 105, 218, 0.1);
+      --modal-backdrop: rgba(31, 35, 40, 0.5);
+    }
+
+    /* 基础重置 */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--fg-default);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* 纯净模式（定点凝视专用） */
+    body.zen-mode .gh-header,
+    body.zen-mode .box-header,
+    body.zen-mode .box-footer {
+      display: none !important;
+    }
+
+    body.zen-mode .main-container {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    body.zen-mode .gh-box {
+      border: none;
+      border-radius: 0;
+      min-height: 100vh;
+    }
+
+    body.zen-mode .box-body {
+      min-height: 100vh;
+    }
+
+    .zen-exit-hint {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 30;
+    }
+
+    /* =========================================================================
+       2. 顶部导航栏与 UnderlineNav
+       ========================================================================= */
+    .gh-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .gh-header-top {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--fg-default);
+      font-weight: 600;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      display: block;
+      width: 22px;
+      height: 22px;
+      color: var(--fg-default);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .underline-nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .underline-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-item {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--fg-muted);
+      padding: 12px 14px 11px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--fg-default);
+    }
+
+    .nav-item.active {
+      color: var(--fg-default);
+      font-weight: 600;
+      border-bottom-color: var(--accent-fg);
+    }
+
+    /* =========================================================================
+       3. GitHub Box 主体容器与通用按钮
+       ========================================================================= */
+    .main-container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 28px auto 48px;
+      padding: 0 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gh-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .box-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .control-groups {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: 14px;
+      color: var(--fg-muted);
+      font-weight: 500;
+    }
+
+    /* Primer 按钮体系 */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 20px;
+      color: var(--fg-default);
+      background-color: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--btn-hover-bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      color: var(--btn-primary-fg);
+      background-color: var(--btn-primary-bg);
+      border-color: rgba(240, 246, 252, 0.1);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger-fg);
+      background-color: var(--btn-bg);
+      border-color: var(--border-default);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      color: #ffffff;
+      background-color: var(--danger-fg);
+      border-color: var(--danger-fg);
+    }
+
+    .btn-danger-ghost {
+      color: var(--fg-muted);
+      background: transparent;
+      border-color: transparent;
+      padding: 6px 10px;
+    }
+
+    .btn-danger-ghost:hover {
+      color: var(--danger-fg);
+      background-color: var(--danger-subtle);
+    }
+
+    /* 分段按钮组 */
+    .segmented {
+      display: inline-flex;
+    }
+
+    .segmented .seg-btn {
+      appearance: none;
+      min-height: 38px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: var(--fg-muted);
+      background-color: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      margin-left: -1px;
+      cursor: pointer;
+    }
+
+    .segmented .seg-btn:first-child {
+      margin-left: 0;
+      border-top-left-radius: 6px;
+      border-bottom-left-radius: 6px;
+    }
+
+    .segmented .seg-btn:last-child {
+      border-top-right-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+
+    .segmented .seg-btn:hover {
+      color: var(--fg-default);
+      background-color: var(--btn-hover-bg);
+    }
+
+    .segmented .seg-btn.active {
+      color: var(--accent-fg);
+      background-color: var(--accent-subtle);
+      border-color: var(--accent-fg);
+      position: relative;
+      z-index: 1;
+      font-weight: 600;
+    }
+
+    /* 训练主视口 */
+    .box-body {
+      padding: 32px 24px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-page);
+    }
+
+    /* 底部统计栏 */
+    .box-footer {
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-default);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--fg-muted);
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row strong {
+      color: var(--fg-default);
+      font-weight: 600;
+    }
+
+    .result-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       4. 模块专属样式
+       ========================================================================= */
+
+    /* 待机状态下主视口直接点击开始的柔和反馈 */
+    .clickable-idle {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .clickable-idle:hover {
+      border-color: var(--accent-fg) !important;
+      background-color: var(--bg-subtle);
+    }
+
+    /* 01 舒尔特方格 */
+    .schulte-hud {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding: 12px 18px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .schulte-grid {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1 / 1;
+    }
+
+    .schulte-cell {
+      appearance: none;
+      background-color: var(--bg-subtle);
+      color: var(--fg-default);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.1s, border-color 0.1s, opacity 0.12s;
+    }
+
+    .schulte-grid.grid-3 .schulte-cell { font-size: 38px; }
+    .schulte-grid.grid-4 .schulte-cell { font-size: 32px; }
+    .schulte-grid.grid-5 .schulte-cell { font-size: 26px; }
+
+    .schulte-cell:hover {
+      background-color: var(--btn-hover-bg);
+    }
+
+    .schulte-cell.flash-ok {
+      background-color: var(--accent-subtle) !important;
+      border-color: var(--accent-fg) !important;
+      color: var(--accent-fg) !important;
+    }
+
+    .schulte-cell.flash-err {
+      border-color: var(--danger-fg) !important;
+      background-color: var(--danger-subtle) !important;
+      color: var(--danger-fg) !important;
+    }
+
+    .schulte-cell.dimmed {
+      opacity: 0.25;
+      background-color: var(--bg-inset);
+    }
+
+    /* 02 MOT 多目标追踪 */
+    .mot-wrap {
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mot-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      color: var(--fg-muted);
+    }
+
+    .mot-canvas-frame {
+      width: 100%;
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    #mot-canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .mot-action-bar {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* 03 RSVP 快速闪现 */
+    .rsvp-viewport {
+      width: 320px;
+      height: 220px;
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rsvp-char {
+      font-size: 104px;
+      font-weight: 700;
+      color: var(--fg-default);
+      user-select: none;
+    }
+
+    .rsvp-input {
+      width: 280px;
+      padding: 14px 16px;
+      font-size: 30px;
+      text-align: center;
+      letter-spacing: 0.3em;
+      color: var(--fg-default);
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .rsvp-input:focus {
+      border-color: var(--accent-fg);
+    }
+
+    .rsvp-seq-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 760px;
+    }
+
+    .rsvp-seq-item {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      color: var(--fg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .rsvp-seq-item.is-target {
+      background-color: var(--accent-subtle);
+      border-color: var(--accent-fg);
+      color: var(--accent-fg);
+      font-weight: 700;
+    }
+
+    /* 04 Stroop 斯特鲁普 */
+    .stroop-wrap {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stroop-stimulus {
+      height: 210px;
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .stroop-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stroop-opt {
+      appearance: none;
+      background-color: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      color: var(--fg-default);
+      min-height: 54px;
+      padding: 14px 12px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .stroop-opt:hover {
+      background-color: var(--btn-hover-bg);
+      border-color: var(--fg-muted);
+    }
+
+    .stroop-kbd {
+      font-size: 12px;
+      color: var(--fg-muted);
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: 4px;
+      padding: 1px 6px;
+      line-height: 1.4;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 05 定点凝视 */
+    .fixation-stage {
+      width: 100%;
+      flex: 1;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .fixation-stage.clickable-idle {
+      border: 1px dashed var(--border-default);
+    }
+
+    .fixation-ring-box {
+      width: 300px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .fixation-ring {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 1px solid var(--fg-muted);
+      opacity: 0.45;
+      will-change: transform;
+    }
+
+    @keyframes primerBreath {
+      0%, 100% { transform: scale(0.65); opacity: 0.25; }
+      50% { transform: scale(1.75); opacity: 0.7; }
+    }
+
+    .fixation-ring.active {
+      animation: primerBreath 8s ease-in-out infinite;
+    }
+
+    .fixation-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--fg-default);
+      z-index: 2;
+    }
+
+    /* 06 数据统计 (Insights) */
+    .insights-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--fg-default);
+      line-height: 1.2;
+    }
+
+    .chart-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .chart-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      padding: 12px;
+      background-color: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      z-index: 10;
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .records-table-wrap {
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .records-table th,
+    .records-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .records-table th {
+      background-color: var(--bg-subtle);
+      color: var(--fg-muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .records-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =========================================================================
+       5. 音效配置弹窗 (GitHub Primer Dialog)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-backdrop);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .audio-row {
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .audio-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .audio-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-footer {
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-default);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 768px) {
+      .gh-header-top,
+      .underline-nav,
+      .main-container {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stroop-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .box-body {
+        padding: 20px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部栏 -->
+  <header class="gh-header">
+    <div class="gh-header-top">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="2" y="2" width="8.5" height="8.5" rx="1.5"></rect>
+          <rect x="13.5" y="2" width="8.5" height="8.5" rx="1.5" opacity="0.45"></rect>
+          <rect x="2" y="13.5" width="8.5" height="8.5" rx="1.5" opacity="0.45"></rect>
+          <rect x="13.5" y="13.5" width="8.5" height="8.5" rx="1.5"></rect>
+        </svg>
+        <span>FocusLab</span>
+      </div>
+      <div class="header-right">
+        <button class="btn" id="sound-btn" type="button">音效: 开</button>
+        <button class="btn" id="audio-cfg-btn" type="button">音效配置</button>
+        <button class="btn" id="theme-btn" type="button">浅色模式</button>
+      </div>
+    </div>
+
+    <nav class="underline-nav" aria-label="训练模块导航">
+      <button class="nav-item active" data-mod="schulte" type="button">舒尔特方格</button>
+      <button class="nav-item" data-mod="mot" type="button">多目标追踪</button>
+      <button class="nav-item" data-mod="rsvp" type="button">快速闪现</button>
+      <button class="nav-item" data-mod="stroop" type="button">斯特鲁普</button>
+      <button class="nav-item" data-mod="fixation" type="button">定点凝视</button>
+      <button class="nav-item" data-mod="insights" type="button">数据统计</button>
+    </nav>
+  </header>
+
+  <!-- 主体 Box 容器 -->
+  <main class="main-container">
+    <section class="gh-box" id="app-box"></section>
+  </main>
+
+  <!-- 音效配置弹窗 -->
+  <div class="modal-backdrop" id="audio-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="audio-modal-title">
+      <div class="modal-header">
+        <span class="modal-title" id="audio-modal-title">音效配置</span>
+        <button class="btn" id="audio-modal-close" type="button" style="min-height:32px;padding:4px 10px;">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span class="ctrl-label">播放倍速（默认 2.0x）</span>
+          <div class="segmented" id="audio-rate-group">
+            <button class="seg-btn mono" data-rate="1.0" type="button">1.0x</button>
+            <button class="seg-btn mono" data-rate="1.5" type="button">1.5x</button>
+            <button class="seg-btn mono" data-rate="2.0" type="button">2.0x</button>
+          </div>
+        </div>
+
+        <div class="audio-row">
+          <div class="audio-row-info">
+            <strong style="font-size:14px;">正确音效 (Correct)</strong>
+            <span class="mono" id="audio-name-correct" style="font-size:12px;color:var(--fg-muted);">内置 2x 清脆双音</span>
+          </div>
+          <div class="audio-row-actions">
+            <button class="btn" id="audio-test-correct" type="button">试听</button>
+            <label class="btn" style="cursor:pointer;">
+              上传音频
+              <input type="file" id="audio-upload-correct" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="audio-row">
+          <div class="audio-row-info">
+            <strong style="font-size:14px;">错误音效 (Bleep)</strong>
+            <span class="mono" id="audio-name-bleep" style="font-size:12px;color:var(--fg-muted);">内置 2x 短促蜂鸣</span>
+          </div>
+          <div class="audio-row-actions">
+            <button class="btn" id="audio-test-bleep" type="button">试听</button>
+            <label class="btn" style="cursor:pointer;">
+              上传音频
+              <input type="file" id="audio-upload-bleep" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div id="audio-cfg-msg" style="font-size:13px;color:var(--fg-muted);min-height:20px;">
+          支持上传本地 MP3 / WAV / OGG 文件，零延迟按所选倍速播放。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger-ghost" id="audio-reset-btn" type="button">恢复默认音效</button>
+        <button class="btn btn-primary" id="audio-done-btn" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 0. 基础工具、生命周期清理器与持久化存储
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'focuslab_primer_v3';
+
+    function createDefaultStore() {
+      return {
+        soundEnabled: true,
+        playbackRate: 2.0,
+        customAudio: {
+          correct: null, // { name, dataUrl }
+          bleep: null
+        },
+        history: {
+          schulte: [],
+          mot: [],
+          rsvp: [],
+          stroop: [],
+          fixation: []
+        }
+      };
+    }
+
+    function loadStore() {
+      const def = createDefaultStore();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        return {
+          soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+          playbackRate: [1.0, 1.5, 2.0].includes(Number(parsed.playbackRate)) ? Number(parsed.playbackRate) : 2.0,
+          customAudio: {
+            correct: parsed.customAudio?.correct || null,
+            bleep: parsed.customAudio?.bleep || null
+          },
+          history: {
+            schulte: Array.isArray(parsed.history?.schulte) ? parsed.history.schulte : [],
+            mot: Array.isArray(parsed.history?.mot) ? parsed.history.mot : [],
+            rsvp: Array.isArray(parsed.history?.rsvp) ? parsed.history.rsvp : [],
+            stroop: Array.isArray(parsed.history?.stroop) ? parsed.history.stroop : [],
+            fixation: Array.isArray(parsed.history?.fixation) ? parsed.history.fixation : []
+          }
+        };
+      } catch (e) {
+        return def;
+      }
+    }
+
+    let store = loadStore();
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function pushRecord(modKey, payload) {
+      if (!store.history[modKey]) store.history[modKey] = [];
+      store.history[modKey].push({ ts: Date.now(), ...payload });
+      if (store.history[modKey].length > 200) {
+        store.history[modKey] = store.history[modKey].slice(-200);
+      }
+      saveStore();
+    }
+
+    function isToday(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* 统一清理所有定时器、动画帧与事件监听器 */
+    const Cleanup = {
+      timeouts: [],
+      intervals: [],
+      rafs: [],
+      listeners: [],
+      timeout(fn, ms) {
+        const id = setTimeout(fn, ms);
+        this.timeouts.push(id);
+        return id;
+      },
+      interval(fn, ms) {
+        const id = setInterval(fn, ms);
+        this.intervals.push(id);
+        return id;
+      },
+      raf(fn) {
+        const id = requestAnimationFrame(fn);
+        this.rafs.push(id);
+        return id;
+      },
+      on(target, ev, fn, opts) {
+        target.addEventListener(ev, fn, opts);
+        this.listeners.push({ target, ev, fn, opts });
+      },
+      flush() {
+        this.timeouts.forEach(clearTimeout);
+        this.intervals.forEach(clearInterval);
+        this.rafs.forEach(cancelAnimationFrame);
+        this.listeners.forEach(({ target, ev, fn, opts }) => target.removeEventListener(ev, fn, opts));
+        this.timeouts = [];
+        this.intervals = [];
+        this.rafs = [];
+        this.listeners = [];
+        document.body.classList.remove('zen-mode');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 1. Web Audio 音效引擎 (2x 清脆双音 + 短促蜂鸣 + 自定义上传零延迟播放)
+     * =========================================================================
+     */
+    const AudioEngine = {
+      ctx: null,
+      buffers: { correct: null, bleep: null },
+
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      async decodeCustom(key, dataUrl) {
+        try {
+          const ctx = this.ensure();
+          if (!ctx || !dataUrl) return;
+          const res = await fetch(dataUrl);
+          const arr = await res.arrayBuffer();
+          this.buffers[key] = await ctx.decodeAudioData(arr);
+        } catch (e) {
+          this.buffers[key] = null;
+        }
+      },
+
+      preloadCustom() {
+        if (store.customAudio.correct?.dataUrl) {
+          this.decodeCustom('correct', store.customAudio.correct.dataUrl);
+        }
+        if (store.customAudio.bleep?.dataUrl) {
+          this.decodeCustom('bleep', store.customAudio.bleep.dataUrl);
+        }
+      },
+
+      playBuffer(buf) {
+        const ctx = this.ensure();
+        if (!ctx || !buf) return false;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = store.playbackRate || 2.0;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.85;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+        return true;
+      },
+
+      playCorrect(force = false) {
+        if (!force && !store.soundEnabled) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        if (this.buffers.correct && this.playBuffer(this.buffers.correct)) return;
+
+        // 内置 2x 清脆上行双音 (C6 -> G6，约 100ms)
+        const rate = store.playbackRate || 2.0;
+        const scale = 2.0 / rate;
+        const now = ctx.currentTime;
+        const notes = [
+          { freq: 1046.5, start: 0, dur: 0.048 * scale },
+          { freq: 1567.98, start: 0.042 * scale, dur: 0.065 * scale }
+        ];
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + n.start + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.01);
+        });
+      },
+
+      playError(force = false) {
+        if (!force && !store.soundEnabled) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        if (this.buffers.bleep && this.playBuffer(this.buffers.bleep)) return;
+
+        // 内置 2x 短促滤波电子蜂鸣 (260Hz 低通方波，约 70ms)
+        const rate = store.playbackRate || 2.0;
+        const dur = 0.07 * (2.0 / rate);
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(195, now + dur);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      },
+
+      playComplete() {
+        if (!store.soundEnabled) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.001, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.07 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.26);
+        });
+      },
+
+      playFixationChime() {
+        if (!store.soundEnabled) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. 模块 01：舒尔特方格 (Schulte Grid)
+     * =========================================================================
+     */
+    const Schulte = {
+      size: 4,
+      showNext: true,
+      dimDone: false,
+      nums: [],
+      nextNum: 1,
+      errors: 0,
+      running: false,
+      finished: false,
+      startTime: 0,
+      elapsed: 0,
+
+      shuffle() {
+        const total = this.size * this.size;
+        this.nums = Array.from({ length: total }, (_, i) => i + 1);
+        for (let i = total - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.nums[i], this.nums[j]] = [this.nums[j], this.nums[i]];
+        }
+        this.nextNum = 1;
+        this.errors = 0;
+        this.running = false;
+        this.finished = false;
+        this.elapsed = 0;
+      },
+
+      getStats() {
+        const list = store.history.schulte.filter(r => r.size === this.size);
+        if (!list.length) return { best: null, last: null, runs: 0 };
+        return {
+          best: Math.min(...list.map(r => r.time)),
+          last: list[list.length - 1].time,
+          runs: list.length
+        };
+      },
+
+      render() {
+        if (!this.nums.length || this.nums.length !== this.size * this.size) this.shuffle();
+        const box = document.getElementById('app-box');
+        const st = this.getStats();
+        const total = this.size * this.size;
+
+        box.innerHTML = `
+          <div class="box-header">
+            <div class="control-groups">
+              <div class="ctrl-group">
+                <span class="ctrl-label">规格</span>
+                <div class="segmented">
+                  ${[3, 4, 5].map(s => `<button class="seg-btn mono ${this.size === s ? 'active' : ''}" data-size="${s}">${s}×${s}</button>`).join('')}
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <div class="segmented">
+                  <button class="seg-btn ${this.showNext ? 'active' : ''}" id="sc-opt-next">显示下一个</button>
+                  <button class="seg-btn ${this.dimDone ? 'active' : ''}" id="sc-opt-dim">已点变灰</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="sc-reset">重新洗牌</button>
+          </div>
+
+          <div class="box-body">
+            <div class="schulte-hud mono">
+              <span>下一个: <strong id="sc-next-lbl">${this.showNext ? (this.finished ? '完成' : this.nextNum) : '隐藏'}</strong></span>
+              <span>误触: <strong id="sc-err-lbl" style="color:${this.errors > 0 ? 'var(--danger-fg)' : 'var(--fg-default)'};">${this.errors}</strong></span>
+              <span>计时: <strong id="sc-timer">${this.elapsed.toFixed(2)}s</strong></span>
+            </div>
+            <div class="schulte-grid grid-${this.size}" style="grid-template-columns:repeat(${this.size}, 1fr);" id="sc-grid">
+              ${this.nums.map(n => {
+                const isDone = n < this.nextNum;
+                return `<button class="schulte-cell mono ${this.dimDone && isDone ? 'dimmed' : ''}" data-n="${n}" type="button">${n}</button>`;
+              }).join('')}
+            </div>
+            ${this.finished ? `
+              <div style="margin-top:18px;font-size:15px;color:var(--success-fg);font-weight:600;">
+                完成 ${this.size}×${this.size} 方格！耗时 ${this.elapsed.toFixed(2)} 秒，误触 ${this.errors} 次
+              </div>
+            ` : `
+              <div style="margin-top:14px;font-size:13px;color:var(--fg-muted);">
+                视线尽量居中，点击数字 1 自动开始计时（1 → ${total}）
+              </div>
+            `}
+          </div>
+
+          <div class="box-footer">
+            <div class="stats-row mono">
+              <span>上次耗时 <strong>${st.last !== null ? st.last.toFixed(2) + 's' : '--'}</strong></span>
+              <span>${this.size}×${this.size} 最佳 <strong>${st.best !== null ? st.best.toFixed(2) + 's' : '--'}</strong></span>
+              <span>完成次数 <strong>${st.runs}</strong></span>
+            </div>
+            <span style="font-size:12px;color:var(--fg-muted);">视觉搜索与注意广度训练</span>
+          </div>
+        `;
+
+        box.querySelectorAll('[data-size]').forEach(b => {
+          b.onclick = () => {
+            Cleanup.flush();
+            this.size = Number(b.dataset.size);
+            this.shuffle();
+            this.render();
+          };
+        });
+        document.getElementById('sc-opt-next').onclick = () => { this.showNext = !this.showNext; this.render(); };
+        document.getElementById('sc-opt-dim').onclick = () => { this.dimDone = !this.dimDone; this.render(); };
+        document.getElementById('sc-reset').onclick = () => { Cleanup.flush(); this.shuffle(); this.render(); };
+
+        box.querySelectorAll('.schulte-cell').forEach(btn => {
+          btn.onclick = () => this.handleCellClick(Number(btn.dataset.n), btn);
+        });
+      },
+
+      handleCellClick(n, btn) {
+        if (this.finished) return;
+        const total = this.size * this.size;
+
+        if (n === this.nextNum) {
+          if (n === 1 && !this.running) {
+            this.running = true;
+            this.startTime = performance.now();
+            Cleanup.interval(() => {
+              this.elapsed = (performance.now() - this.startTime) / 1000;
+              const tEl = document.getElementById('sc-timer');
+              if (tEl) tEl.textContent = this.elapsed.toFixed(2) + 's';
+            }, 30);
+          }
+
+          btn.classList.add('flash-ok');
+          setTimeout(() => btn.classList.remove('flash-ok'), 140);
+          if (this.dimDone) btn.classList.add('dimmed');
+
+          this.nextNum += 1;
+          if (this.nextNum > total) {
+            Cleanup.flush();
+            this.running = false;
+            this.finished = true;
+            this.elapsed = (performance.now() - this.startTime) / 1000;
+            AudioEngine.playComplete();
+            pushRecord('schulte', {
+              size: this.size,
+              time: Number(this.elapsed.toFixed(2)),
+              errors: this.errors
+            });
+            this.render();
+          } else {
+            AudioEngine.playCorrect();
+            const nEl = document.getElementById('sc-next-lbl');
+            if (nEl && this.showNext) nEl.textContent = this.nextNum;
+          }
+        } else {
+          this.errors += 1;
+          AudioEngine.playError();
+          btn.classList.add('flash-err');
+          setTimeout(() => btn.classList.remove('flash-err'), 220);
+          const eEl = document.getElementById('sc-err-lbl');
+          if (eEl) {
+            eEl.textContent = this.errors;
+            eEl.style.color = 'var(--danger-fg)';
+          }
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. 模块 02：多目标追踪 (MOT)
+     * =========================================================================
+     */
+    const MOT = {
+      totalBalls: 8,
+      targetCount: 3,
+      speedKey: 'mid',
+      speedMap: { slow: 2.2, mid: 3.4, fast: 4.8 },
+      speedLabel: { slow: '慢速', mid: '中速', fast: '快速' },
+      phase: 'idle', // idle | mark | track | select | result
+      balls: [],
+      selected: new Set(),
+      canvas: null,
+      ctx: null,
+      w: 800,
+      h: 450,
+      phaseStart: 0,
+      phaseEnd: 0,
+      lastTime: 0,
+
+      getStats() {
+        const list = store.history.mot;
+        if (!list.length) return { best: null, last: null, runs: 0 };
+        return {
+          best: Math.max(...list.map(r => r.acc)),
+          last: list[list.length - 1].acc,
+          runs: list.length
+        };
+      },
+
+      render() {
+        const box = document.getElementById('app-box');
+        const st = this.getStats();
+        box.innerHTML = `
+          <div class="box-header">
+            <div class="control-groups">
+              <div class="ctrl-group">
+                <span class="ctrl-label">总球数</span>
+                <div class="segmented">
+                  ${[6, 8, 10, 12].map(n => `<button class="seg-btn mono ${this.totalBalls === n ? 'active' : ''}" data-total="${n}">${n}</button>`).join('')}
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="ctrl-label">目标</span>
+                <div class="segmented">
+                  ${[2, 3, 4].map(n => `<button class="seg-btn mono ${this.targetCount === n ? 'active' : ''}" data-targets="${n}">${n}</button>`).join('')}
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="ctrl-label">速度</span>
+                <div class="segmented">
+                  ${Object.entries(this.speedLabel).map(([k, lbl]) => `<button class="seg-btn ${this.speedKey === k ? 'active' : ''}" data-speed="${k}">${lbl}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="mot-start">${this.phase === 'idle' ? '开始训练' : '重新开始'}</button>
+          </div>
+
+          <div class="box-body">
+            <div class="mot-wrap">
+              <div class="mot-status">
+                <span id="mot-label">配置参数后，点击画布或“开始训练”</span>
+                <span id="mot-timer" class="mono">--</span>
+              </div>
+              <div class="mot-canvas-frame ${this.phase === 'idle' ? 'clickable-idle' : ''}">
+                <canvas id="mot-canvas"></canvas>
+              </div>
+              <div class="mot-action-bar" id="mot-actions"></div>
+            </div>
+          </div>
+
+          <div class="box-footer">
+            <div class="stats-row mono" id="mot-footer-stats">
+              <span>上次正确率 <strong>${st.last !== null ? st.last + '%' : '--'}</strong></span>
+              <span>历史最佳 <strong>${st.best !== null ? st.best + '%' : '--'}</strong></span>
+              <span>完成次数 <strong>${st.runs}</strong></span>
+            </div>
+            <span style="font-size:12px;color:var(--fg-muted);">标记期目标球将闪烁突出</span>
+          </div>
+        `;
+
+        box.querySelectorAll('[data-total]').forEach(b => {
+          b.onclick = () => { this.totalBalls = Number(b.dataset.total); this.resetIdle(); };
+        });
+        box.querySelectorAll('[data-targets]').forEach(b => {
+          b.onclick = () => { this.targetCount = Number(b.dataset.targets); this.resetIdle(); };
+        });
+        box.querySelectorAll('[data-speed]').forEach(b => {
+          b.onclick = () => { this.speedKey = b.dataset.speed; this.resetIdle(); };
+        });
+        document.getElementById('mot-start').onclick = () => this.start();
+
+        this.canvas = document.getElementById('mot-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        Cleanup.on(window, 'resize', () => this.resize());
+        Cleanup.on(this.canvas, 'click', (e) => this.handleClick(e));
+        this.draw(performance.now());
+      },
+
+      resetIdle() {
+        Cleanup.flush();
+        this.phase = 'idle';
+        this.balls = [];
+        this.selected.clear();
+        this.render();
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        const parentW = this.canvas.parentElement.clientWidth || 800;
+        const h = Math.min(480, Math.max(340, Math.round(parentW * 0.57)));
+        const dpr = window.devicePixelRatio || 1;
+        this.w = parentW;
+        this.h = h;
+        this.canvas.width = parentW * dpr;
+        this.canvas.height = h * dpr;
+        this.canvas.style.height = h + 'px';
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.balls.forEach(b => {
+          b.x = Math.max(b.r + 2, Math.min(this.w - b.r - 2, b.x));
+          b.y = Math.max(b.r + 2, Math.min(this.h - b.r - 2, b.y));
+        });
+        this.draw(performance.now());
+      },
+
+      start() {
+        Cleanup.flush();
+        this.selected.clear();
+        this.phase = 'mark';
+        this.render();
+
+        const r = this.w < 480 ? 18 : 23;
+        const spd = this.speedMap[this.speedKey];
+        this.balls = [];
+
+        for (let i = 0; i < this.totalBalls; i++) {
+          let x, y, tries = 0;
+          do {
+            x = r + 10 + Math.random() * (this.w - (r + 10) * 2);
+            y = r + 10 + Math.random() * (this.h - (r + 10) * 2);
+            tries++;
+          } while (tries < 120 && this.balls.some(b => Math.hypot(b.x - x, b.y - y) < r * 2.5));
+
+          const ang = Math.random() * Math.PI * 2;
+          this.balls.push({
+            id: i, x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r,
+            isTarget: i < this.targetCount
+          });
+        }
+
+        const now = performance.now();
+        this.phaseStart = now;
+        this.phaseEnd = now + 2800;
+        this.lastTime = now;
+        this.updateActions();
+        this.loop(now);
+      },
+
+      loop(now) {
+        const dt = Math.min(32, now - this.lastTime) / 16.67;
+        this.lastTime = now;
+        const rem = Math.max(0, (this.phaseEnd - now) / 1000);
+        const lbl = document.getElementById('mot-label');
+        const tmr = document.getElementById('mot-timer');
+
+        if (this.phase === 'mark') {
+          if (lbl) lbl.textContent = `标记阶段：记住正在闪烁的 ${this.targetCount} 个目标球`;
+          if (tmr) tmr.textContent = rem.toFixed(1) + 's';
+          if (now >= this.phaseEnd) {
+            this.phase = 'track';
+            this.phaseStart = now;
+            this.phaseEnd = now + 7000;
+            this.updateActions();
+          }
+          this.draw(now);
+          Cleanup.raf((t) => this.loop(t));
+        } else if (this.phase === 'track') {
+          if (lbl) lbl.textContent = '追踪阶段：保持视线追踪原目标球';
+          if (tmr) tmr.textContent = rem.toFixed(1) + 's';
+          this.stepPhysics(dt);
+          this.draw(now);
+          if (now >= this.phaseEnd) {
+            this.phase = 'select';
+            if (lbl) lbl.textContent = `选择阶段：点击选出刚才追踪的 ${this.targetCount} 个目标球`;
+            if (tmr) tmr.textContent = '等待提交';
+            this.updateActions();
+            this.draw(now);
+          } else {
+            Cleanup.raf((t) => this.loop(t));
+          }
+        }
+      },
+
+      stepPhysics(dt) {
+        const balls = this.balls;
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+          else if (b.x + b.r > this.w) { b.x = this.w - b.r; b.vx = -Math.abs(b.vx); }
+          if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+          else if (b.y + b.r > this.h) { b.y = this.h - b.r; b.vy = -Math.abs(b.vy); }
+        }
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i], b = balls[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = a.r + b.r;
+            if (dist < minD && dist > 0.001) {
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = (minD - dist) / 2;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              b.x += nx * overlap; b.y += ny * overlap;
+              const dot = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+              if (dot > 0) {
+                a.vx -= dot * nx; a.vy -= dot * ny;
+                b.vx += dot * nx; b.vy += dot * ny;
+              }
+            }
+          }
+        }
+      },
+
+      draw(now = performance.now()) {
+        if (!this.ctx) return;
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.w, this.h);
+
+        ctx.strokeStyle = cssVar('--crosshair');
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(this.w / 2, 0); ctx.lineTo(this.w / 2, this.h);
+        ctx.moveTo(0, this.h / 2); ctx.lineTo(this.w, this.h / 2);
+        ctx.stroke();
+
+        if (this.phase === 'idle') {
+          ctx.fillStyle = cssVar('--fg-muted');
+          ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('点击画布直接开始', this.w / 2, this.h / 2);
+          return;
+        }
+
+        const accent = cssVar('--accent-fg');
+        const neutral = cssVar('--ball-neutral');
+        const success = cssVar('--success-fg');
+        const danger = cssVar('--danger-fg');
+
+        const elapsedMark = Math.max(0, now - this.phaseStart);
+        const blinkWave = 0.5 + 0.5 * Math.cos((elapsedMark / 560) * Math.PI * 2);
+        const isBlinkOn = blinkWave > 0.35;
+
+        this.balls.forEach(b => {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+
+          if (this.phase === 'mark' && b.isTarget) {
+            if (isBlinkOn) {
+              ctx.fillStyle = accent;
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r + 4 + blinkWave * 3, 0, Math.PI * 2);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2;
+              ctx.globalAlpha = 0.45 + blinkWave * 0.55;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            } else {
+              ctx.fillStyle = neutral;
+              ctx.fill();
+            }
+          } else if (this.phase === 'select' && this.selected.has(b.id)) {
+            ctx.fillStyle = accent;
+            ctx.fill();
+          } else if (this.phase === 'result') {
+            const picked = this.selected.has(b.id);
+            if (b.isTarget && picked) {
+              ctx.fillStyle = success;
+              ctx.fill();
+            } else if (!b.isTarget && picked) {
+              ctx.fillStyle = danger;
+              ctx.fill();
+            } else if (b.isTarget && !picked) {
+              ctx.fillStyle = neutral;
+              ctx.fill();
+              ctx.save();
+              ctx.beginPath();
+              ctx.setLineDash([4, 3]);
+              ctx.arc(b.x, b.y, b.r + 5, 0, Math.PI * 2);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              ctx.fillStyle = neutral;
+              ctx.globalAlpha = 0.35;
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            ctx.fillStyle = neutral;
+            ctx.fill();
+          }
+        });
+      },
+
+      handleClick(e) {
+        if (this.phase === 'idle') {
+          this.start();
+          return;
+        }
+        if (this.phase !== 'select') return;
+        const rect = this.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        for (const b of this.balls) {
+          if (Math.hypot(b.x - x, b.y - y) <= b.r + 5) {
+            if (this.selected.has(b.id)) this.selected.delete(b.id);
+            else if (this.selected.size < this.targetCount) this.selected.add(b.id);
+            this.draw();
+            this.updateActions();
+            break;
+          }
+        }
+      },
+
+      updateActions() {
+        const bar = document.getElementById('mot-actions');
+        if (!bar) return;
+        if (this.phase === 'select') {
+          bar.innerHTML = `
+            <span class="mono" style="font-size:13px;color:var(--fg-muted);">已选择 ${this.selected.size} / ${this.targetCount}</span>
+            <button class="btn btn-primary" id="mot-submit" ${this.selected.size === 0 ? 'disabled' : ''}>提交答案</button>
+          `;
+          document.getElementById('mot-submit').onclick = () => this.finish();
+        } else if (this.phase === 'result') {
+          bar.innerHTML = `
+            <span style="font-size:13px;color:var(--fg-muted);">绿=答对 · 红=选错 · 蓝虚环=漏选</span>
+            <button class="btn btn-primary" id="mot-again">再来一局</button>
+          `;
+          document.getElementById('mot-again').onclick = () => this.start();
+        } else {
+          bar.innerHTML = '';
+        }
+      },
+
+      finish() {
+        this.phase = 'result';
+        let hits = 0;
+        this.balls.forEach(b => { if (b.isTarget && this.selected.has(b.id)) hits++; });
+        const acc = Math.round((hits / this.targetCount) * 100);
+        pushRecord('mot', {
+          acc,
+          hits,
+          targets: this.targetCount,
+          total: this.totalBalls,
+          speed: this.speedLabel[this.speedKey]
+        });
+
+        const lbl = document.getElementById('mot-label');
+        const tmr = document.getElementById('mot-timer');
+        if (lbl) lbl.textContent = `结算完成：命中 ${hits} / ${this.targetCount}，正确率 ${acc}%`;
+        if (tmr) tmr.textContent = '已完成';
+        this.draw();
+        this.updateActions();
+
+        const st = this.getStats();
+        const fStats = document.getElementById('mot-footer-stats');
+        if (fStats) {
+          fStats.innerHTML = `
+            <span>上次正确率 <strong>${st.last}%</strong></span>
+            <span>历史最佳 <strong>${st.best}%</strong></span>
+            <span>完成次数 <strong>${st.runs}</strong></span>
+          `;
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. 模块 03：快速序列视觉呈现 (RSVP)
+     * =========================================================================
+     */
+    const RSVP = {
+      speedMs: 150,
+      digitsCount: 2,
+      phase: 'idle',
+      seq: [],
+      targets: [],
+      userInput: '',
+
+      getStats() {
+        const list = store.history.rsvp;
+        if (!list.length) return { perfect: 0, runs: 0, lastAcc: null };
+        return {
+          perfect: list.filter(r => r.ok).length,
+          runs: list.length,
+          lastAcc: list[list.length - 1].acc
+        };
+      },
+
+      render() {
+        const box = document.getElementById('app-box');
+        const st = this.getStats();
+        box.innerHTML = `
+          <div class="box-header">
+            <div class="control-groups">
+              <div class="ctrl-group">
+                <span class="ctrl-label">闪现速度</span>
+                <div class="segmented">
+                  ${[[220, '慢 220ms'], [150, '中 150ms'], [100, '快 100ms']].map(([ms, lbl]) =>
+                    `<button class="seg-btn mono ${this.speedMs === ms ? 'active' : ''}" data-ms="${ms}">${lbl}</button>`
+                  ).join('')}
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="ctrl-label">目标数字</span>
+                <div class="segmented">
+                  ${[1, 2, 3].map(c => `<button class="seg-btn mono ${this.digitsCount === c ? 'active' : ''}" data-cnt="${c}">${c} 个</button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="rsvp-start">开始训练</button>
+          </div>
+
+          <div class="box-body" id="rsvp-body"></div>
+
+          <div class="box-footer">
+            <div class="stats-row mono">
+              <span>上次正确率 <strong>${st.lastAcc !== null ? st.lastAcc + '%' : '--'}</strong></span>
+              <span>全对次数 <strong>${st.perfect}</strong></span>
+              <span>总次数 <strong>${st.runs}</strong></span>
+            </div>
+            <span style="font-size:12px;color:var(--fg-muted);">按顺序记住闪现的数字</span>
+          </div>
+        `;
+
+        box.querySelectorAll('[data-ms]').forEach(b => {
+          b.onclick = () => { Cleanup.flush(); this.speedMs = Number(b.dataset.ms); this.phase = 'idle'; this.render(); };
+        });
+        box.querySelectorAll('[data-cnt]').forEach(b => {
+          b.onclick = () => { Cleanup.flush(); this.digitsCount = Number(b.dataset.cnt); this.phase = 'idle'; this.render(); };
+        });
+        document.getElementById('rsvp-start').onclick = () => this.start();
+
+        this.renderBody();
+      },
+
+      start() {
+        Cleanup.flush();
+        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const digits = '123456789';
+        const len = 18;
+        this.seq = [];
+        this.targets = [];
+
+        for (let i = 0; i < len; i++) {
+          let ch;
+          do { ch = letters[Math.floor(Math.random() * letters.length)]; }
+          while (i > 0 && ch === this.seq[i - 1].char);
+          this.seq.push({ char: ch, isDigit: false });
+        }
+
+        const posList = [];
+        let tries = 0;
+        while (posList.length < this.digitsCount && tries < 200) {
+          tries++;
+          const p = 2 + Math.floor(Math.random() * (len - 4));
+          if (posList.every(x => Math.abs(x - p) >= 3)) posList.push(p);
+        }
+        posList.sort((a, b) => a - b);
+        posList.forEach(p => {
+          const d = digits[Math.floor(Math.random() * digits.length)];
+          this.seq[p] = { char: d, isDigit: true };
+          this.targets.push(d);
+        });
+
+        this.phase = 'playing';
+        this.renderBody();
+
+        const el = document.getElementById('rsvp-char');
+        let idx = 0;
+        Cleanup.timeout(() => {
+          const tick = () => {
+            if (idx >= this.seq.length) {
+              this.phase = 'input';
+              this.renderBody();
+              return;
+            }
+            if (el) el.textContent = this.seq[idx].char;
+            idx++;
+            Cleanup.timeout(tick, this.speedMs);
+          };
+          tick();
+        }, 650);
+      },
+
+      renderBody() {
+        const body = document.getElementById('rsvp-body');
+        if (this.phase === 'idle') {
+          body.innerHTML = `
+            <div class="rsvp-viewport clickable-idle" id="rsvp-click-start">
+              <span class="mono" style="color:var(--fg-muted);font-size:16px;">点击此处开始</span>
+            </div>
+            <p style="margin-top:14px;font-size:13px;color:var(--fg-muted);">视线锁定视口中央，捕捉并按顺序记住闪现的数字</p>
+          `;
+          document.getElementById('rsvp-click-start').onclick = () => this.start();
+          return;
+        }
+
+        if (this.phase === 'playing') {
+          body.innerHTML = `
+            <div class="rsvp-viewport">
+              <span class="rsvp-char mono" id="rsvp-char">+</span>
+            </div>
+          `;
+          return;
+        }
+
+        if (this.phase === 'input') {
+          body.innerHTML = `
+            <form id="rsvp-form" style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+              <div style="font-size:14px;color:var(--fg-muted);">按出现顺序输入捕捉到的 ${this.digitsCount} 个数字</div>
+              <input id="rsvp-in" class="rsvp-input mono" type="text" inputmode="numeric" autocomplete="off" maxlength="${this.digitsCount + 2}" />
+              <button type="submit" class="btn btn-primary">提交答案</button>
+            </form>
+          `;
+          const inp = document.getElementById('rsvp-in');
+          inp.focus();
+          document.getElementById('rsvp-form').onsubmit = (e) => {
+            e.preventDefault();
+            this.userInput = inp.value.replace(/\D/g, '');
+            const expected = this.targets.join('');
+            let match = 0;
+            for (let i = 0; i < expected.length; i++) {
+              if (this.userInput[i] === expected[i]) match++;
+            }
+            const acc = Math.round((match / expected.length) * 100);
+            const ok = this.userInput === expected;
+            pushRecord('rsvp', { acc, ok, speed: this.speedMs, digits: this.digitsCount });
+            this.phase = 'result';
+            this.render();
+          };
+          return;
+        }
+
+        const expected = this.targets.join('');
+        const ok = this.userInput === expected;
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;">
+            <div style="font-size:16px;font-weight:600;color:${ok ? 'var(--success-fg)' : 'var(--danger-fg)'};">
+              ${ok ? '捕捉完全正确' : '识别有误，请查看下方序列复盘'}
+            </div>
+            <div class="mono" style="display:flex;gap:20px;font-size:14px;padding:10px 18px;background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:6px;">
+              <span>你的输入 <strong style="color:${ok ? 'var(--success-fg)' : 'var(--danger-fg)'};">${this.userInput || '--'}</strong></span>
+              <span>正确答案 <strong>${expected}</strong></span>
+            </div>
+            <div class="rsvp-seq-list mono">
+              ${this.seq.map(item => `<div class="rsvp-seq-item ${item.isDigit ? 'is-target' : ''}">${item.char}</div>`).join('')}
+            </div>
+            <button class="btn btn-primary" id="rsvp-again">再来一局</button>
+          </div>
+        `;
+        document.getElementById('rsvp-again').onclick = () => this.start();
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 5. 模块 04：斯特鲁普挑战 (Stroop)
+     * =========================================================================
+     */
+    const Stroop = {
+      palette: [
+        { key: 'red', name: '红', hex: '#f85149' },
+        { key: 'blue', name: '蓝', hex: '#2f81f7' },
+        { key: 'green', name: '绿', hex: '#3fb950' },
+        { key: 'yellow', name: '黄', hex: '#d29922' }
+      ],
+      total: 15,
+      phase: 'idle',
+      idx: 0,
+      hits: 0,
+      rts: [],
+      curr: null,
+      qStart: 0,
+
+      getStats() {
+        const list = store.history.stroop;
+        if (!list.length) return { bestRt: null, bestAcc: null, last: null };
+        const validRt = list.filter(r => r.acc >= 80).map(r => r.avgRt);
+        return {
+          bestRt: validRt.length ? Math.min(...validRt) : Math.min(...list.map(r => r.avgRt)),
+          bestAcc: Math.max(...list.map(r => r.acc)),
+          last: list[list.length - 1]
+        };
+      },
+
+      render() {
+        const box = document.getElementById('app-box');
+        const st = this.getStats();
+        box.innerHTML = `
+          <div class="box-header">
+            <div class="control-groups">
+              <span class="ctrl-label">忽略字义，选择文字颜色 · 共 15 题 · 支持键盘 1-4</span>
+            </div>
+            <button class="btn btn-primary" id="st-start">${this.phase === 'playing' ? '重新开始' : '开始训练'}</button>
+          </div>
+
+          <div class="box-body" id="st-body"></div>
+
+          <div class="box-footer">
+            <div class="stats-row mono">
+              <span>上次 <strong>${st.last ? `${st.last.acc}% / ${st.last.avgRt}ms` : '--'}</strong></span>
+              <span>最佳反应时 <strong>${st.bestRt !== null ? st.bestRt + 'ms' : '--'}</strong></span>
+              <span>最高正确率 <strong>${st.bestAcc !== null ? st.bestAcc + '%' : '--'}</strong></span>
+            </div>
+            <span style="font-size:12px;color:var(--fg-muted);">抑制控制与抗干扰训练</span>
+          </div>
+        `;
+
+        document.getElementById('st-start').onclick = () => this.start();
+        this.renderBody();
+      },
+
+      start() {
+        Cleanup.flush();
+        this.idx = 0;
+        this.hits = 0;
+        this.rts = [];
+        this.phase = 'playing';
+        this.nextItem();
+        this.render();
+
+        Cleanup.on(window, 'keydown', (e) => {
+          if (this.phase !== 'playing') return;
+          const k = ['1', '2', '3', '4'].indexOf(e.key);
+          if (k !== -1) this.answer(this.palette[k].key);
+        });
+      },
+
+      nextItem() {
+        const word = this.palette[Math.floor(Math.random() * 4)];
+        const others = this.palette.filter(c => c.key !== word.key);
+        const ink = others[Math.floor(Math.random() * others.length)];
+        this.curr = { word: word.name, inkKey: ink.key, inkHex: ink.hex };
+        this.qStart = performance.now();
+      },
+
+      answer(key) {
+        this.rts.push(Math.round(performance.now() - this.qStart));
+        if (key === this.curr.inkKey) {
+          this.hits += 1;
+          AudioEngine.playCorrect();
+        } else {
+          AudioEngine.playError();
+        }
+        this.idx += 1;
+        if (this.idx >= this.total) {
+          Cleanup.flush();
+          const avgRt = Math.round(this.rts.reduce((a, b) => a + b, 0) / this.rts.length);
+          const acc = Math.round((this.hits / this.total) * 100);
+          pushRecord('stroop', { acc, avgRt });
+          this.phase = 'done';
+          this.render();
+        } else {
+          this.nextItem();
+          this.renderBody();
+        }
+      },
+
+      renderBody() {
+        const body = document.getElementById('st-body');
+        if (this.phase === 'idle') {
+          body.innerHTML = `
+            <div class="stroop-wrap">
+              <div class="stroop-stimulus clickable-idle" id="st-click-start" style="font-size:18px;font-weight:500;color:var(--fg-muted);">
+                点击此处开始挑战
+              </div>
+              <div style="text-align:center;font-size:13px;color:var(--fg-muted);">忽略字义，选择文字颜色（支持键盘 1-4）</div>
+            </div>
+          `;
+          document.getElementById('st-click-start').onclick = () => this.start();
+          return;
+        }
+
+        if (this.phase === 'done') {
+          const avgRt = Math.round(this.rts.reduce((a, b) => a + b, 0) / this.rts.length);
+          const acc = Math.round((this.hits / this.total) * 100);
+          body.innerHTML = `
+            <div class="result-card">
+              <div style="font-size:13px;color:var(--fg-muted);margin-bottom:14px;">15 题斯特鲁普训练完成</div>
+              <div class="mono" style="display:flex;justify-content:center;gap:28px;margin-bottom:20px;">
+                <div>
+                  <div style="font-size:12px;color:var(--fg-muted);">正确率</div>
+                  <div style="font-size:32px;font-weight:700;color:var(--success-fg);">${acc}%</div>
+                </div>
+                <div>
+                  <div style="font-size:12px;color:var(--fg-muted);">平均反应时</div>
+                  <div style="font-size:32px;font-weight:700;">${avgRt}ms</div>
+                </div>
+              </div>
+              <button class="btn btn-primary" id="st-again">再来一局</button>
+            </div>
+          `;
+          document.getElementById('st-again').onclick = () => this.start();
+          return;
+        }
+
+        const avgRt = this.rts.length ? Math.round(this.rts.reduce((a, b) => a + b, 0) / this.rts.length) : 0;
+        const acc = this.idx > 0 ? Math.round((this.hits / this.idx) * 100) : 100;
+        body.innerHTML = `
+          <div class="stroop-wrap">
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:14px;color:var(--fg-muted);">
+              <span>进度 <strong style="color:var(--fg-default);">${this.idx + 1}/${this.total}</strong></span>
+              <span>正确率 <strong style="color:var(--fg-default);">${acc}%</strong></span>
+              <span>平均反应时 <strong style="color:var(--fg-default);">${avgRt}ms</strong></span>
+            </div>
+            <div class="stroop-stimulus" style="color:${this.curr.inkHex};">${this.curr.word}</div>
+            <div class="stroop-grid">
+              ${this.palette.map((c, i) => `
+                <button class="stroop-opt" data-k="${c.key}" type="button">
+                  <span class="color-dot" style="background:${c.hex};"></span>
+                  <span>${c.name}</span>
+                  <span class="stroop-kbd mono">${i + 1}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('.stroop-opt').forEach(b => {
+          b.onclick = () => this.answer(b.dataset.k);
+        });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 6. 模块 05：视觉定点凝视 (Visual Fixation)
+     * =========================================================================
+     */
+    const Fixation = {
+      duration: 60,
+      breathRing: true,
+      zenMode: false,
+      phase: 'idle',
+      remaining: 60,
+
+      getStats() {
+        const list = store.history.fixation;
+        const totalSec = list.reduce((s, r) => s + r.duration, 0);
+        const lastSec = list.length ? list[list.length - 1].duration : null;
+        return { totalSec, lastSec };
+      },
+
+      render() {
+        const box = document.getElementById('app-box');
+        const st = this.getStats();
+        box.innerHTML = `
+          <div class="box-header">
+            <div class="control-groups">
+              <div class="ctrl-group">
+                <span class="ctrl-label">时长</span>
+                <div class="segmented">
+                  ${[30, 60, 90].map(s => `<button class="seg-btn mono ${this.duration === s ? 'active' : ''}" data-sec="${s}">${s}s</button>`).join('')}
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <div class="segmented">
+                  <button class="seg-btn ${this.breathRing ? 'active' : ''}" id="fx-ring">呼吸圆环</button>
+                  <button class="seg-btn ${this.zenMode ? 'active' : ''}" id="fx-zen">纯净模式</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="fx-start">${this.phase === 'active' ? '停止凝视' : '开始训练'}</button>
+          </div>
+
+          <div class="box-body" id="fx-body"></div>
+
+          <div class="box-footer">
+            <div class="stats-row mono">
+              <span>上次时长 <strong>${st.lastSec !== null ? st.lastSec + 's' : '--'}</strong></span>
+              <span>累计凝视 <strong>${(st.totalSec / 60).toFixed(1)} 分钟</strong></span>
+            </div>
+            <span style="font-size:12px;color:var(--fg-muted);">按 ESC 退出纯净模式</span>
+          </div>
+        `;
+
+        box.querySelectorAll('[data-sec]').forEach(b => {
+          b.onclick = () => { Cleanup.flush(); this.duration = Number(b.dataset.sec); this.phase = 'idle'; this.render(); };
+        });
+        document.getElementById('fx-ring').onclick = () => { this.breathRing = !this.breathRing; this.render(); };
+        document.getElementById('fx-zen').onclick = () => {
+          this.zenMode = !this.zenMode;
+          if (this.phase === 'active') document.body.classList.toggle('zen-mode', this.zenMode);
+          this.render();
+        };
+        document.getElementById('fx-start').onclick = () => {
+          if (this.phase === 'active') {
+            Cleanup.flush();
+            this.phase = 'idle';
+            this.render();
+          } else {
+            this.start();
+          }
+        };
+
+        this.renderBody();
+      },
+
+      start() {
+        Cleanup.flush();
+        AudioEngine.ensure();
+        this.remaining = this.duration;
+        this.phase = 'active';
+        if (this.zenMode) document.body.classList.add('zen-mode');
+        this.render();
+
+        Cleanup.on(window, 'keydown', (e) => {
+          if (e.key === 'Escape' && this.zenMode) {
+            this.zenMode = false;
+            document.body.classList.remove('zen-mode');
+            this.render();
+          }
+        });
+
+        let elapsed = 0;
+        Cleanup.interval(() => {
+          elapsed += 1;
+          this.remaining = Math.max(0, this.duration - elapsed);
+          const cd = document.getElementById('fx-cd');
+          if (cd) cd.textContent = this.remaining + 's';
+          const cue = document.getElementById('fx-cue');
+          if (cue && this.breathRing) {
+            cue.textContent = (elapsed % 8) < 4 ? '吸气 4 秒' : '呼气 4 秒';
+          }
+          if (this.remaining <= 0) {
+            Cleanup.flush();
+            AudioEngine.playFixationChime();
+            pushRecord('fixation', { duration: this.duration });
+            this.phase = 'done';
+            this.render();
+          }
+        }, 1000);
+      },
+
+      renderBody() {
+        const body = document.getElementById('fx-body');
+        if (this.phase === 'done') {
+          body.innerHTML = `
+            <div class="result-card">
+              <div style="font-size:16px;font-weight:600;color:var(--success-fg);margin-bottom:8px;">凝视训练完成</div>
+              <div style="font-size:14px;color:var(--fg-muted);margin-bottom:20px;">已完成 ${this.duration} 秒视觉定点凝视</div>
+              <button class="btn btn-primary" id="fx-again">再次凝视</button>
+            </div>
+          `;
+          document.getElementById('fx-again').onclick = () => this.start();
+          return;
+        }
+
+        body.innerHTML = `
+          ${this.phase === 'active' && this.zenMode ? `<button class="btn zen-exit-hint" id="fx-exit-zen">退出纯净模式 (ESC)</button>` : ''}
+          <div class="fixation-stage ${this.phase === 'idle' ? 'clickable-idle' : ''}" id="fx-stage">
+            <div class="fixation-ring-box">
+              ${this.breathRing ? `<div class="fixation-ring ${this.phase === 'active' ? 'active' : ''}"></div>` : ''}
+              <div class="fixation-dot"></div>
+            </div>
+            <div class="mono" style="margin-top:24px;text-align:center;min-height:48px;">
+              ${this.phase === 'active' ? `
+                <div id="fx-cd" style="font-size:24px;font-weight:600;color:var(--fg-default);">${this.remaining}s</div>
+                ${this.breathRing ? `<div id="fx-cue" style="font-size:13px;color:var(--fg-muted);margin-top:4px;">吸气 4 秒</div>` : ''}
+              ` : `<div style="font-size:15px;color:var(--fg-muted);">点击此处开始凝视（可正常眨眼）</div>`}
+            </div>
+          </div>
+        `;
+
+        if (this.phase === 'idle') {
+          const stage = document.getElementById('fx-stage');
+          if (stage) stage.onclick = () => this.start();
+        }
+
+        const exitBtn = document.getElementById('fx-exit-zen');
+        if (exitBtn) {
+          exitBtn.onclick = () => {
+            this.zenMode = false;
+            document.body.classList.remove('zen-mode');
+            this.render();
+          };
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 7. 模块 06：数据统计 (Insights) — KPI 卡片、交互式 SVG 曲线图与明细表
+     * =========================================================================
+     */
+    const Insights = {
+      selectedMod: 'schulte',
+      schulteSize: 4,
+      confirmClear: false,
+
+      modMeta: {
+        schulte: { name: '舒尔特方格', unit: '秒', lowerBetter: true, note: '耗时越短越好' },
+        mot: { name: '多目标追踪', unit: '%', lowerBetter: false, note: '正确率越高越好' },
+        rsvp: { name: '快速闪现', unit: '%', lowerBetter: false, note: '正确率越高越好' },
+        stroop: { name: '斯特鲁普', unit: 'ms', lowerBetter: true, note: '平均反应时越短越好' },
+        fixation: { name: '定点凝视', unit: '秒', lowerBetter: false, note: '单次凝视时长' }
+      },
+
+      getAllSessions() {
+        return [
+          ...store.history.schulte,
+          ...store.history.mot,
+          ...store.history.rsvp,
+          ...store.history.stroop,
+          ...store.history.fixation
+        ];
+      },
+
+      getFilteredData() {
+        const list = store.history[this.selectedMod] || [];
+        if (this.selectedMod === 'schulte') {
+          return list.filter(r => r.size === this.schulteSize);
+        }
+        return list;
+      },
+
+      extractMetric(r) {
+        if (this.selectedMod === 'schulte') return r.time;
+        if (this.selectedMod === 'mot') return r.acc;
+        if (this.selectedMod === 'rsvp') return r.acc;
+        if (this.selectedMod === 'stroop') return r.avgRt;
+        return r.duration;
+      },
+
+      formatConfig(r) {
+        if (this.selectedMod === 'schulte') return `${r.size}×${r.size}`;
+        if (this.selectedMod === 'mot') return `${r.total}球 / ${r.targets}目标 / ${r.speed}`;
+        if (this.selectedMod === 'rsvp') return `${r.speed}ms / ${r.digits}个数字`;
+        if (this.selectedMod === 'stroop') return '15 题高冲突';
+        return `${r.duration}s 凝视`;
+      },
+
+      formatSecondary(r) {
+        if (this.selectedMod === 'schulte') return `误触 ${r.errors} 次`;
+        if (this.selectedMod === 'mot') return `命中 ${r.hits}/${r.targets}`;
+        if (this.selectedMod === 'rsvp') return r.ok ? '完全正确' : '部分有误';
+        if (this.selectedMod === 'stroop') return `正确率 ${r.acc}%`;
+        return '已完成';
+      },
+
+      render() {
+        const box = document.getElementById('app-box');
+        const all = this.getAllSessions();
+        const totalSessions = all.length;
+        const todaySessions = all.filter(r => isToday(r.ts)).length;
+
+        const schulteAll = store.history.schulte;
+        const bestSchulte = schulteAll.length ? Math.min(...schulteAll.map(r => r.time)).toFixed(2) + 's' : '--';
+
+        const accList = [
+          ...store.history.mot.map(r => r.acc),
+          ...store.history.rsvp.map(r => r.acc),
+          ...store.history.stroop.map(r => r.acc)
+        ];
+        const avgAcc = accList.length ? Math.round(accList.reduce((a, b) => a + b, 0) / accList.length) + '%' : '--';
+
+        const data = this.getFilteredData();
+        const meta = this.modMeta[this.selectedMod];
+        const vals = data.map(r => this.extractMetric(r));
+        const bestVal = vals.length ? (meta.lowerBetter ? Math.min(...vals) : Math.max(...vals)) : null;
+        const avgVal = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        const lastVal = vals.length ? vals[vals.length - 1] : null;
+        const fmtVal = (v) => v === null ? '--' : (this.selectedMod === 'schulte' ? v.toFixed(2) : Math.round(v)) + meta.unit;
+
+        box.innerHTML = `
+          <div class="box-header">
+            <div class="control-groups">
+              <div class="segmented">
+                ${Object.entries(this.modMeta).map(([k, m]) =>
+                  `<button class="seg-btn ${this.selectedMod === k ? 'active' : ''}" data-imod="${k}">${m.name}</button>`
+                ).join('')}
+              </div>
+              ${this.selectedMod === 'schulte' ? `
+                <div class="segmented">
+                  ${[3, 4, 5].map(s => `<button class="seg-btn mono ${this.schulteSize === s ? 'active' : ''}" data-isize="${s}">${s}×${s}</button>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <div>
+              ${this.confirmClear ? `
+                <span style="font-size:13px;color:var(--danger-fg);margin-right:8px;">确认清空全部记录？</span>
+                <button class="btn btn-danger" id="ins-confirm-yes">确认清空</button>
+                <button class="btn" id="ins-confirm-no">取消</button>
+              ` : `<button class="btn btn-danger-ghost" id="ins-clear">清空统计记录</button>`}
+            </div>
+          </div>
+
+          <div class="box-body" style="justify-content:flex-start;align-items:stretch;">
+            <div class="insights-wrap">
+              <!-- 全局 KPI 概览 -->
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <span class="kpi-label">总训练次数</span>
+                  <span class="kpi-val mono">${totalSessions}</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">今日训练次数</span>
+                  <span class="kpi-val mono">${todaySessions}</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">最佳舒尔特成绩</span>
+                  <span class="kpi-val mono">${bestSchulte}</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">平均正确率</span>
+                  <span class="kpi-val mono">${avgAcc}</span>
+                </div>
+              </div>
+
+              <!-- 交互式趋势曲线图 -->
+              <div class="chart-box">
+                <div class="chart-header">
+                  <div class="stats-row mono" style="font-size:14px;">
+                    <span>最佳成绩 <strong>${fmtVal(bestVal)}</strong></span>
+                    <span>平均成绩 <strong>${fmtVal(avgVal)}</strong></span>
+                    <span>最近一次 <strong>${fmtVal(lastVal)}</strong></span>
+                    <span>训练次数 <strong>${data.length}</strong></span>
+                  </div>
+                  <span style="font-size:13px;color:var(--fg-muted);">${meta.note}</span>
+                </div>
+                <div class="chart-container" id="ins-chart-wrap"></div>
+              </div>
+
+              <!-- 最近 15 条训练明细 -->
+              <div class="records-table-wrap">
+                <table class="records-table">
+                  <thead>
+                    <tr>
+                      <th>时间</th>
+                      <th>配置</th>
+                      <th>成绩</th>
+                      <th>详情</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${data.length ? data.slice(-15).reverse().map(r => `
+                      <tr>
+                        <td class="mono" style="color:var(--fg-muted);">${formatDateTime(r.ts)}</td>
+                        <td class="mono">${this.formatConfig(r)}</td>
+                        <td class="mono" style="font-weight:600;">${fmtVal(this.extractMetric(r))}</td>
+                        <td style="color:var(--fg-muted);">${this.formatSecondary(r)}</td>
+                      </tr>
+                    `).join('') : `
+                      <tr>
+                        <td colspan="4" style="text-align:center;color:var(--fg-muted);padding:20px;">暂无该模块的训练记录</td>
+                      </tr>
+                    `}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        box.querySelectorAll('[data-imod]').forEach(b => {
+          b.onclick = () => { this.selectedMod = b.dataset.imod; this.confirmClear = false; this.render(); };
+        });
+        box.querySelectorAll('[data-isize]').forEach(b => {
+          b.onclick = () => { this.schulteSize = Number(b.dataset.isize); this.render(); };
+        });
+
+        const clearBtn = document.getElementById('ins-clear');
+        if (clearBtn) clearBtn.onclick = () => { this.confirmClear = true; this.render(); };
+        const yesBtn = document.getElementById('ins-confirm-yes');
+        if (yesBtn) yesBtn.onclick = () => {
+          store.history = createDefaultStore().history;
+          saveStore();
+          this.confirmClear = false;
+          this.render();
+        };
+        const noBtn = document.getElementById('ins-confirm-no');
+        if (noBtn) noBtn.onclick = () => { this.confirmClear = false; this.render(); };
+
+        this.renderChart(data, meta);
+      },
+
+      renderChart(data, meta) {
+        const wrap = document.getElementById('ins-chart-wrap');
+        if (!wrap) return;
+        if (!data.length) {
+          wrap.innerHTML = `<div style="color:var(--fg-muted);font-size:14px;">完成至少 1 次「${meta.name}」训练后，这里将展示成绩趋势曲线图</div>`;
+          return;
+        }
+
+        const slice = data.slice(-30);
+        const vals = slice.map(r => this.extractMetric(r));
+        const W = 960, H = 300;
+        const padL = 62, padR = 24, padT = 22, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let minV = Math.min(...vals);
+        let maxV = Math.max(...vals);
+        if (minV === maxV) {
+          minV = Math.max(0, minV - 5);
+          maxV = maxV + 5;
+        } else {
+          const margin = (maxV - minV) * 0.15;
+          minV = Math.max(0, minV - margin);
+          maxV = maxV + margin;
+        }
+
+        const getX = (i) => slice.length === 1 ? padL + plotW / 2 : padL + (i / (slice.length - 1)) * plotW;
+        const getY = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+        const pts = slice.map((r, i) => ({
+          x: getX(i),
+          y: getY(vals[i]),
+          val: vals[i],
+          rec: r
+        }));
+
+        const polyPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaPath = pts.length > 1
+          ? `M ${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} L ${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+          : '';
+
+        const ticks = [0, 1, 2, 3].map(i => {
+          const ratio = i / 3;
+          const v = maxV - ratio * (maxV - minV);
+          const y = padT + ratio * plotH;
+          const label = this.selectedMod === 'schulte' ? v.toFixed(1) : Math.round(v);
+          return { y, label: label + meta.unit };
+        });
+
+        wrap.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            ${ticks.map(t => `
+              <line x1="${padL}" y1="${t.y.toFixed(1)}" x2="${W - padR}" y2="${t.y.toFixed(1)}" stroke="var(--chart-grid)" stroke-dasharray="3,3" stroke-width="1" />
+              <text x="${padL - 10}" y="${(t.y + 4).toFixed(1)}" text-anchor="end" fill="var(--fg-muted)" font-size="13" class="mono">${t.label}</text>
+            `).join('')}
+
+            ${areaPath ? `<path d="${areaPath}" fill="var(--chart-area)" />` : ''}
+            ${pts.length > 1 ? `<polyline points="${polyPoints}" fill="none" stroke="var(--accent-fg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+
+            ${pts.map((p, idx) => `
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--bg-page)" stroke="var(--accent-fg)" stroke-width="2.5" />
+              <circle class="chart-hit" data-idx="${idx}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="transparent" style="cursor:pointer;" />
+            `).join('')}
+
+            <text x="${padL}" y="${H - 8}" fill="var(--fg-muted)" font-size="13" class="mono">${formatDateTime(slice[0].ts)}</text>
+            ${slice.length > 1 ? `<text x="${W - padR}" y="${H - 8}" text-anchor="end" fill="var(--fg-muted)" font-size="13" class="mono">${formatDateTime(slice[slice.length - 1].ts)}</text>` : ''}
+          </svg>
+          <div class="chart-tooltip mono" id="ins-tooltip"></div>
+        `;
+
+        const tooltip = document.getElementById('ins-tooltip');
+        wrap.querySelectorAll('.chart-hit').forEach(hit => {
+          hit.addEventListener('mouseenter', () => {
+            const p = pts[Number(hit.dataset.idx)];
+            const valStr = (this.selectedMod === 'schulte' ? p.val.toFixed(2) : Math.round(p.val)) + meta.unit;
+            tooltip.innerHTML = `
+              <div style="color:var(--fg-muted);margin-bottom:2px;">${formatDateTime(p.rec.ts)}</div>
+              <div style="font-weight:600;color:var(--fg-default);">${valStr} · ${this.formatSecondary(p.rec)}</div>
+              <div style="color:var(--fg-muted);font-size:11px;">${this.formatConfig(p.rec)}</div>
+            `;
+            const pctX = (p.x / W) * 100;
+            const pctY = (p.y / H) * 100;
+            tooltip.style.left = pctX > 65 ? `calc(${pctX}% - 155px)` : `calc(${pctX}% + 10px)`;
+            tooltip.style.top = Math.max(8, pctY - 12) + '%';
+            tooltip.classList.add('visible');
+          });
+          hit.addEventListener('mouseleave', () => {
+            tooltip.classList.remove('visible');
+          });
+        });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 8. 路由、主题与音效弹窗初始化
+     * =========================================================================
+     */
+    const MODULES = {
+      schulte: Schulte,
+      mot: MOT,
+      rsvp: RSVP,
+      stroop: Stroop,
+      fixation: Fixation,
+      insights: Insights
+    };
+
+    let currentMod = 'schulte';
+
+    function switchModule(key) {
+      Cleanup.flush();
+      Object.values(MODULES).forEach(m => {
+        if ('phase' in m) m.phase = 'idle';
+      });
+      if (key === 'schulte') Schulte.shuffle();
+      if (key === 'insights') Insights.confirmClear = false;
+      currentMod = key;
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.mod === key);
+      });
+      MODULES[key].render();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+    }
+
+    function updateSoundBtn() {
+      const btn = document.getElementById('sound-btn');
+      if (btn) btn.textContent = store.soundEnabled ? '音效: 开' : '音效: 关';
+    }
+
+    function syncAudioModalUI() {
+      document.querySelectorAll('#audio-rate-group [data-rate]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.rate) === store.playbackRate);
+      });
+      const cName = document.getElementById('audio-name-correct');
+      const bName = document.getElementById('audio-name-bleep');
+      if (cName) cName.textContent = store.customAudio.correct?.name || '内置 2x 清脆双音';
+      if (bName) bName.textContent = store.customAudio.bleep?.name || '内置 2x 短促蜂鸣';
+    }
+
+    function initAudioModal() {
+      const modal = document.getElementById('audio-modal');
+      const msg = document.getElementById('audio-cfg-msg');
+
+      const openModal = () => {
+        syncAudioModalUI();
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      };
+      const closeModal = () => {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      };
+
+      document.getElementById('audio-cfg-btn').onclick = openModal;
+      document.getElementById('audio-modal-close').onclick = closeModal;
+      document.getElementById('audio-done-btn').onclick = closeModal;
+      modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+      document.querySelectorAll('#audio-rate-group [data-rate]').forEach(btn => {
+        btn.onclick = () => {
+          store.playbackRate = Number(btn.dataset.rate);
+          saveStore();
+          syncAudioModalUI();
+          AudioEngine.playCorrect(true);
+        };
+      });
+
+      const handleUpload = (key, inputEl) => {
+        inputEl.onchange = () => {
+          const file = inputEl.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const dataUrl = reader.result;
+            store.customAudio[key] = { name: file.name, dataUrl };
+            await AudioEngine.decodeCustom(key, dataUrl);
+            const saved = saveStore();
+            syncAudioModalUI();
+            if (msg) {
+              msg.style.color = saved ? 'var(--success-fg)' : 'var(--warning-fg)';
+              msg.textContent = saved
+                ? `已加载「${file.name}」并保存，当前倍速 ${store.playbackRate.toFixed(1)}x`
+                : `已加载「${file.name}」（文件较大，仅本次会话生效）`;
+            }
+            if (key === 'correct') AudioEngine.playCorrect(true);
+            else AudioEngine.playError(true);
+          };
+          reader.readAsDataURL(file);
+          inputEl.value = '';
+        };
+      };
+
+      handleUpload('correct', document.getElementById('audio-upload-correct'));
+      handleUpload('bleep', document.getElementById('audio-upload-bleep'));
+
+      document.getElementById('audio-test-correct').onclick = () => AudioEngine.playCorrect(true);
+      document.getElementById('audio-test-bleep').onclick = () => AudioEngine.playError(true);
+
+      document.getElementById('audio-reset-btn').onclick = () => {
+        store.playbackRate = 2.0;
+        store.customAudio = { correct: null, bleep: null };
+        AudioEngine.buffers = { correct: null, bleep: null };
+        saveStore();
+        syncAudioModalUI();
+        if (msg) {
+          msg.style.color = 'var(--fg-muted)';
+          msg.textContent = '已恢复默认 2.0x 内置音效。';
+        }
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem('focuslab_primer_theme') || 'dark';
+      } catch (e) {}
+      applyTheme(savedTheme);
+      updateSoundBtn();
+      initAudioModal();
+      AudioEngine.preloadCustom();
+
+      document.getElementById('sound-btn').onclick = () => {
+        store.soundEnabled = !store.soundEnabled;
+        saveStore();
+        updateSoundBtn();
+        if (store.soundEnabled) AudioEngine.playCorrect();
+      };
+
+      document.getElementById('theme-btn').onclick = () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('focuslab_primer_theme', next); } catch (e) {}
+        if (currentMod === 'mot') MOT.draw();
+      };
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.onclick = () => switchModule(el.dataset.mod);
+      });
+
+      switchModule('schulte');
+    });
+  </script>
+</body>
+</html>
